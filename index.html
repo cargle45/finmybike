@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>Rider 40+ | 라이더 DNA & 커뮤니티</title>
+    <style>
+        :root { --primary: #0f172a; --accent: #2563eb; --peace: #10b981; --danger: #ef4444; --bg: #f8fafc; }
+        body { font-family: 'Pretendard', sans-serif; margin: 0; background: var(--bg); color: var(--primary); line-height: 1.5; }
+        .wrapper { max-width: 1300px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 20px; padding: 20px; }
+        
+        /* 왼쪽: DNA 분석기 */
+        .analysis-card { flex: 1.6; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        
+        /* 오른쪽: 사이드바 (게시판들) */
+        .side-bar { flex: 0.9; display: flex; flex-direction: column; gap: 20px; align-self: flex-start; position: sticky; top: 20px; }
+        .board-card { background: #e2e8f0; padding: 25px; border-radius: 20px; }
+        .free-board { background: #cbd5e1; padding: 25px; border-radius: 20px; }
+        
+        h2 { border-left: 5px solid var(--accent); padding-left: 15px; margin-bottom: 20px; }
+        h4 { margin: 15px 0 8px 0; color: #475569; font-size: 0.85rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 5px; }
+
+        .grid-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 5px; }
+        label { display: block; font-weight: bold; margin-bottom: 4px; font-size: 0.82rem; color: #334155; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; box-sizing: border-box; background: #fff; }
+        
+        .match-btn { width: 100%; padding: 18px; background: var(--primary); color: white; border: none; border-radius: 10px; font-size: 1.1rem; font-weight: bold; cursor: pointer; margin-top: 15px; }
+
+        .result-box { display: none; margin-top: 25px; padding: 25px; background: #fff; border: 2px solid var(--accent); border-radius: 15px; box-shadow: 0 15px 30px rgba(0,0,0,0.1); animation: slideUp 0.5s; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .gauge-bar { background: #e2e8f0; border-radius: 10px; height: 8px; margin: 6px 0; overflow: hidden; }
+        .gauge-fill { height: 100%; width: 0%; transition: width 1s ease-in-out; }
+        .spec-tag { display: inline-block; padding: 3px 8px; background: #f1f5f9; border-radius: 5px; font-size: 0.75rem; margin: 2px; border: 1px solid #e2e8f0; }
+
+        .post-item { background: white; padding: 10px; border-radius: 8px; margin-bottom: 8px; font-size: 0.85rem; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .free-post { border-bottom: 1px solid rgba(0,0,0,0.05); padding: 8px 0; font-size: 0.85rem; display: flex; justify-content: space-between; }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="analysis-card">
+        <h2>라이더 DNA 통합 분석</h2>
+        
+        <h4>1. 기본 조건</h4>
+        <div class="grid-inputs">
+            <div class="input-box"><label>인심 길이 (cm)</label><input type="number" id="userInseam" placeholder="예: 76"></div>
+            <div class="input-box"><label>최대 예산</label>
+                <select id="userBudget">
+                    <option value="1000">1,000만 원 이하</option>
+                    <option value="2000">2,000만 원 이하</option>
+                    <option value="5000">제한 없음</option>
+                </select>
+            </div>
+        </div>
+
+        <h4>2. 라이딩 환경</h4>
+        <div class="grid-inputs">
+            <div class="input-box"><label>주요 라이딩 장소</label>
+                <select id="userPlace">
+                    <option value="city">복잡한 도심</option>
+                    <option value="suburb">탁 트인 외곽</option>
+                </select>
+            </div>
+            <div class="input-box"><label>투어 계획</label>
+                <select id="userTour">
+                    <option value="short">당일치기 카페 투어</option>
+                    <option value="long">1박 2일 이상 투어</option>
+                </select>
+            </div>
+        </div>
+        <div class="input-box"><label>인원 구성</label>
+            <select id="userGroup"><option value="solo">솔로 라이딩</option><option value="small">2~3인 그룹</option></select>
+        </div>
+
+        <h4>3. 취향 및 가정</h4>
+        <div class="grid-inputs">
+            <div class="input-box"><label>주행 질감</label><select id="userVibe"><option value="smooth">부드러움</option><option value="aggressive">공격적</option></select></div>
+            <div class="input-box"><label>수납 공간</label><select id="userStorage"><option value="essential">필수</option><option value="optional">불필요</option></select></div>
+        </div>
+        <div class="input-box"><label>아내의 시선</label><select id="wifeLevel"><option value="hate">절대 반대</option><option value="open">쿨한 이해</option></select></div>
+
+        <button class="match-btn" onclick="runFullMatch()">종합 분석 결과 보기</button>
+
+        <div id="resultArea" class="result-box">
+            <div style="display:flex; justify-content:space-between;"><h3 id="resName" style="margin:0; color:var(--accent);"></h3><span id="resSafety"></span></div>
+            <div id="specTags" style="margin: 8px 0;"></div>
+            <div class="grid-inputs" style="margin: 15px 0;">
+                <div><label>🏡 평화 지수</label><div class="gauge-bar"><div id="peaceFill" class="gauge-fill" style="background:var(--peace);"></div></div></div>
+                <div><label>🛑 바접 확률</label><div class="gauge-bar"><div id="quitFill" class="gauge-fill" style="background:var(--danger);"></div></div></div>
+            </div>
+            <p id="resDesc" style="padding:12px; background:#f8fafc; border-radius:8px; font-size:0.88rem; border:1px solid #e2e8f0;"></p>
+            <div style="text-align:center; margin-top:15px;">
+                <button onclick="pushFeedback('reject')" style="background:var(--danger); color:white; border:none; padding:8px 12px; border-radius:5px; cursor:pointer;">반론 제기</button>
+                <button onclick="pushFeedback('confirm')" style="background:var(--peace); color:white; border:none; padding:8px 12px; border-radius:5px; cursor:pointer;">매칭 수긍</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="side-bar">
+        <div class="board-card">
+            <h3 style="margin-top:0; font-size:1.1rem;">📊 데이터 보정 센터</h3>
+            <div id="boardList">
+                <div class="post-item" style="border-left:4px solid var(--peace);">
+                    <small style="color:var(--peace); font-weight:bold;">#엔진보정</small>
+                    <div style="font-size:0.8rem;">G310GS 시트고 데이터 보정 완료</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="free-board">
+            <h3 style="margin-top:0; font-size:1.1rem;">☕ 라이더 자유 라운지</h3>
+            <div id="freePostList">
+                <div class="free-post"><span>오늘 양평 가시는 분?</span><small>12:40</small></div>
+                <div class="free-post"><span>입문 3개월차, 첫 무꿍했습니다..</span><small>11:15</small></div>
+                <div class="free-post"><span>바이크 샀다고 와이프한테 말하는 법</span><small>09:30</small></div>
+                <div class="free-post"><span>헬멧 사이즈 고민되네요.</span><small>어제</small></div>
+            </div>
+            <button onclick="addFreePost()" style="width:100%; margin-top:15px; padding:8px; background:var(--primary); color:white; border:none; border-radius:5px; font-size:0.8rem; cursor:pointer;">글쓰기</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const bikeDB = [
+        { brand: "HONDA", name: "레벨 500", seat: 690, price: 900, place: "city", tour: "short", group: "solo", vibe: "smooth", storage: "optional", peace: 90, quit: 10, desc: "시내 주행과 솔로 라이딩에 최적화된 크루저입니다." },
+        { brand: "BMW", name: "G 310 GS", seat: 835, price: 820, place: "suburb", tour: "long", group: "small", vibe: "smooth", storage: "essential", peace: 75, quit: 25, desc: "외곽 투어와 그룹 라이딩 시 쾌적한 시야를 제공합니다." }
+    ];
+
+    function runFullMatch() {
+        const inseam = document.getElementById('userInseam').value;
+        const budget = document.getElementById('userBudget').value;
+        if(!inseam) { alert("인심을 입력해주세요."); return; }
+
+        const best = bikeDB.find(b => b.price <= budget) || bikeDB[0];
+        document.getElementById('resultArea').style.display = 'block';
+        document.getElementById('resName').innerText = best.brand + " " + best.name;
+        document.getElementById('resDesc').innerText = best.desc;
+        
+        const safety = (inseam * 10) - best.seat;
+        document.getElementById('resSafety').innerText = safety > 50 ? "✅ 안전" : "⚠️ 주의";
+        document.getElementById('peaceFill').style.width = best.peace + "%";
+        document.getElementById('quitFill').style.width = best.quit + "%";
+    }
+
+    function pushFeedback(type) {
+        const bike = document.getElementById('resName').innerText;
+        const list = document.getElementById('boardList');
+        const item = document.createElement('div');
+        item.className = 'post-item';
+        item.style.borderLeft = (type === 'reject') ? '4px solid var(--danger)' : '4px solid var(--peace)';
+        item.innerHTML = `<small style="color:${(type === 'reject') ? 'var(--danger)' : 'var(--peace)'}; font-weight:bold;">${(type === 'reject') ? '#반론' : '#수긍'}</small>
+                          <div style="font-size:0.8rem;">${bike} 결과에 대한 사용자 피드백 입수</div>`;
+        list.prepend(item);
+    }
+
+    function addFreePost() {
+        const title = prompt("게시글 제목을 입력하세요:");
+        if(title) {
+            const list = document.getElementById('freePostList');
+            const div = document.createElement('div');
+            div.className = 'free-post';
+            div.innerHTML = `<span>${title}</span><small>방금</small>`;
+            list.prepend(div);
+        }
+    }
+</script>
+
+</body>
+</html>
